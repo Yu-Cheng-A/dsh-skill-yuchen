@@ -1,0 +1,17 @@
+# dsh-skill-yuchen 的 bundle 补丁层。
+#
+# 约定（与 dsh-pet 等已上架插件一致）：
+#   - id 必须全局唯一，且与包名一致；
+#   - 入口那一行（- id / name）行尾不要写注释，插件市场预检会用正则抓该行的值。
+- insert:
+    - id: dsh-skill-yuchen
+      name: dsh-skill-yuchen
+      config:
+        i18n:
+          enabled: true
+          # 走 DSH 自己的默认云端 provider，不依赖本机 magpie 网关。
+          provider: beichen
+          model: deepseek-v4.1-flash
+          timeoutMs: 60000
+          maxOutputTokens: 512
+          maxConcurrent: 2

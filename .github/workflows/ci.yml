@@ -1,0 +1,63 @@
+# 三平台 CI。
+#
+# 为什么值得跑三个平台：插件的大量逻辑是"文件系统搬运"（rename / 跨卷降级 / 软链拒绝 /
+# 大小写不敏感路径）。Windows 上的软链用例靠 junction 跑起来（不需要管理员，见
+# support/helpers.mjs 的 makeDirLink），Linux/macOS 覆盖真 symlink 分支——两边语义不同，
+# 只在一台机器上跑永远测不到另一半。
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify · ${{ matrix.os }} · node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        # engines 要求 >=22.12；24 是当前本地开发版本，两个都跑
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # 这个包没有任何运行时/开发依赖：peerDependencies 在测试里由 support/stubs 替身，
+      # 仓库也没有 lockfile，所以不需要 npm ci。
+      - name: 构建 lib
+        run: npm run build
+
+      - name: 自检 + 全量测试
+        run: npm run verify
+
+      # 打包清单里必须有 lib 入口：lib/ 被 .gitignore 忽略，一旦漏 build 或漏 files，
+      # 发出去的包会在 DSH 里"不可寻址"。
+      - name: 打包清单包含 lib 入口
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '22'
+        run: npm pack --dry-run 2>&1 | grep -q 'lib/index.js'
+
+  # 类型检查单独一个 job：它需要 devDependencies（typescript + @types/node），
+  # 而上面那个 matrix 刻意保持"零安装"，两者不该互相拖累。
+  typecheck:
+    name: typecheck · node 22
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run typecheck

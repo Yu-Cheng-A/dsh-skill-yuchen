@@ -1,0 +1,13 @@
+node_modules/
+lib/
+*.log
+.DS_Store
+
+# 本地凭据与配置，永远不要提交
+.env
+.env.*
+!.env.example
+.npmrc
+.netrc
+*.pem
+*.key

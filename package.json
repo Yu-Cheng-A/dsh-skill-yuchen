@@ -1,0 +1,55 @@
+{
+  "name": "dsh-skill-yuchen",
+  "version": "1.0.0",
+  "description": "DSH 技能可视化管理：查看、导入、命名、禁用/恢复、移动与删除；检测 12 类问题，自动优化超长正文、批量优化全部超限并支持一键还原；昵称手填，中文介绍可选自动生成。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "assets/logo.svg",
+    "USAGE.md",
+    "GUIDE.md",
+    "CHANGELOG.md"
+  ],
+  "icon": "assets/logo.svg",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0",
+    "dsh": ">=0.2.2-rc.0 <0.3.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/dsh-skill": "^0.2.2-rc.5",
+    "@deepseek-ai/dsh-tools": "^0.2.2-rc.5"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "check": "node scripts/check.mjs",
+    "typecheck": "tsc -p jsconfig.json",
+    "verify": "node scripts/check.mjs && node --test",
+    "verify:loop": "node scripts/verify-loop.mjs",
+    "prepack": "node scripts/build.mjs && node scripts/check.mjs && node --test"
+  },
+  "license": "MIT",
+  "private": false,
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.6.3"
+  }
+}
